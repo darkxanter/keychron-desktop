@@ -1,0 +1,32 @@
+name: macOS application
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - .github/workflows/macos.yml
+      - macos/**
+      - qt/notifications.*
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install Qt and Rust
+        run: |
+          brew install qtbase qttools
+          rustup update stable --no-self-update
+          rustup default stable
+      - run: cargo test --locked
+      - run: bash macos/build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: keychron-desktop-macos-arm64
+          path: target/macos/*.zip
+          if-no-files-found: error
+          retention-days: 7
