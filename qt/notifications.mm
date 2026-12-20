@@ -13,7 +13,7 @@
     if (@available(macOS 11.0, *)) {
         completion(UNNotificationPresentationOptionBanner | UNNotificationPresentationOptionList);
     } else {
-        completion(UNNotificationPresentationOptionAlert);
+        completion(UNNotificationPresentationOptionNone);
     }
 }
 @end
