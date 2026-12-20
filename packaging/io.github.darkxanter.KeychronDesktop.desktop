@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Keychron Desktop
+Comment=Manage Keychron devices and monitor battery levels
+Comment[ru]=Настройки устройств Keychron и контроль заряда
+Exec=keychron-desktop
+Icon=io.github.darkxanter.KeychronDesktop
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=Keyboard;Mouse;Battery;DPI;Keychron;
+StartupNotify=true

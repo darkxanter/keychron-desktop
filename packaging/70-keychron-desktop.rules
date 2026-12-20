@@ -1,0 +1,2 @@
+# Access follows the active local login session (systemd-logind).
+SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ATTRS{idVendor}=="3434", ATTRS{idProduct}=="d068|0ea0|0ea1|d026|d027|d028|d029|d030|d031", TAG+="uaccess"
