@@ -1,0 +1,16 @@
+[package]
+name = "keychron-desktop"
+version = "0.1.0"
+edition = "2024"
+description = "Offline Keychron device manager for Linux"
+repository = "https://github.com/darkxanter/keychron-desktop"
+
+[dependencies]
+anyhow = "1"
+gtk = { package = "gtk4", version = "0.10" }
+ksni = { version = "0.3", features = ["blocking"] }
+hidapi = { version = "2.6", default-features = false, features = ["linux-native-basic-udev"] }
+async-channel = "2"
+
+[profile.dev]
+debug = 0
