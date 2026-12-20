@@ -1,16 +1,23 @@
 [package]
 name = "keychron-desktop"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
-description = "Offline Keychron device manager for Linux"
+description = "Offline Keychron device manager for Linux and macOS"
 repository = "https://github.com/darkxanter/keychron-desktop"
 
 [dependencies]
 anyhow = "1"
-gtk = { package = "gtk4", version = "0.10" }
-ksni = { version = "0.3", features = ["blocking"] }
-hidapi = { version = "2.6", default-features = false, features = ["linux-native-basic-udev"] }
-async-channel = "2"
+cxx = "1"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+hidapi = { version = "2.6.7", default-features = false, features = ["linux-native-basic-udev"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+hidapi = { version = "2.6.7", default-features = false, features = ["macos-shared-device"] }
+
+[build-dependencies]
+cxx-build = "1"
+pkg-config = "0.3"
 
 [profile.dev]
 debug = 0

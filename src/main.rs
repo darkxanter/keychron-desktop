@@ -1,8 +1,7 @@
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 mod device;
 mod monitor;
 mod protocol;
-mod tray;
 mod ui;
 use anyhow::{Result, bail};
 
@@ -36,8 +35,9 @@ fn main() -> Result<()> {
             "keychron-desktop [--tray | --diagnose | --version]\n  --tray      Запуск в трее\n  --diagnose  Проверить USB HID и прочитать состояние без изменения настроек"
         ),
         Some("--version") => println!("Keychron Desktop {}", env!("CARGO_PKG_VERSION")),
-        Some("--tray") => ui::run(true)?,
-        None => ui::run(false)?,
+        Some("--smoke-test") => ui::run(false, true)?,
+        Some("--tray") => ui::run(true, false)?,
+        None => ui::run(false, false)?,
         _ => bail!("Неизвестный параметр. См. --help"),
     }
     Ok(())

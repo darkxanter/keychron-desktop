@@ -211,11 +211,29 @@ fn mouse_role(desc: &[u8]) -> Option<Role> {
     }
 }
 
+#[cfg(target_os = "macos")]
+const ACCESS_HINT: &str =
+    "Проверьте подключение и разрешение «Мониторинг ввода» в настройках macOS";
+#[cfg(not(target_os = "macos"))]
+const ACCESS_HINT: &str = "Проверьте правило udev и подключение";
+
+fn shared_api() -> Result<HidApi> {
+    let api = HidApi::new()?;
+    #[cfg(target_os = "macos")]
+    {
+        // Do not take exclusive ownership of a receiver used for system input.
+        api.set_open_exclusive(false);
+        ensure!(
+            !api.get_open_exclusive(),
+            "Не удалось включить совместный доступ HID"
+        );
+    }
+    Ok(api)
+}
+
 fn open(api: &HidApi, d: &DeviceInfo) -> Result<Option<(Target, Port)>> {
     let pid = d.product_id();
-    let dev = d
-        .open_device(api)
-        .context("Проверьте правило udev и подключение")?;
+    let dev = d.open_device(api).context(ACCESS_HINT)?;
     let info = dev.get_device_info()?;
     ensure!(
         info.vendor_id() == VID && info.product_id() == pid,
@@ -250,7 +268,7 @@ fn devices(api: &HidApi) -> impl Iterator<Item = &DeviceInfo> {
         .filter(|d| d.vendor_id() == VID && matches!(d.bus_type(), hidapi::BusType::Usb))
 }
 pub fn scan(diagnostics: bool) -> Result<Scan> {
-    let api = HidApi::new()?;
+    let api = shared_api()?;
     let mut scan = Scan::default();
     let mut seen = HashSet::new();
     let mut list: Vec<_> = devices(&api).collect();
@@ -306,7 +324,7 @@ pub fn scan(diagnostics: bool) -> Result<Scan> {
 }
 
 pub fn apply(target: &Target, change: Change) -> Result<()> {
-    let api = HidApi::new()?;
+    let api = shared_api()?;
     for d in devices(&api) {
         if d.path() != target.path.as_c_str()
             || d.product_id() != target.pid

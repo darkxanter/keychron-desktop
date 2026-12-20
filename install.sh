@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+if [ "$(uname -s)" = Darwin ]; then echo "Use macos/build.sh on macOS." >&2; exit 1; fi
 cd "$(dirname "$0")"
 id=io.github.darkxanter.KeychronDesktop
 bin="$HOME/.local/bin/keychron-desktop"

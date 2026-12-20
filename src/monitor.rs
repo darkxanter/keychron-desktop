@@ -2,13 +2,20 @@ use crate::protocol::{Charge, Power};
 use anyhow::{Result, ensure};
 use std::{fs, path::PathBuf};
 pub const DEFAULT: u8 = 20;
-fn path() -> PathBuf {
-    gtk::glib::user_config_dir()
-        .join("keychron-desktop")
-        .join("threshold")
+fn path() -> Result<PathBuf> {
+    let home = std::env::home_dir().ok_or_else(|| anyhow::anyhow!("Нет домашнего каталога"))?;
+    #[cfg(target_os = "macos")]
+    let dir = home.join("Library/Application Support");
+    #[cfg(not(target_os = "macos"))]
+    let dir = std::env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .unwrap_or_else(|| home.join(".config"));
+    Ok(dir.join("keychron-desktop").join("threshold"))
 }
 pub fn load() -> u8 {
-    fs::read_to_string(path())
+    path()
+        .and_then(|p| Ok(fs::read_to_string(p)?))
         .ok()
         .and_then(|s| s.trim().parse().ok())
         .filter(|p| *p <= 100)
@@ -16,7 +23,7 @@ pub fn load() -> u8 {
 }
 pub fn save(value: u8) -> Result<()> {
     ensure!(value <= 100, "Порог выше 100%");
-    let file = path();
+    let file = path()?;
     if let Some(dir) = file.parent() {
         fs::create_dir_all(dir)?
     }
